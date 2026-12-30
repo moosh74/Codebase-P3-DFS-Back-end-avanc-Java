@@ -3,6 +3,7 @@ package com.equipit.equipment;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.chrono.ChronoLocalDate;
 import java.util.Optional;
@@ -67,6 +68,9 @@ class EquipmentServiceTest {
     void returnEquipment_shouldMakeEquipmentAvailableAndSetReturnDate() {
         Equipment equipment = new Equipment();
         equipment.setAvailable(false);
+        equipment.setBorrowerFirstName("Jean");
+        equipment.setBorrowerLastName("Dupont");
+        equipment.setBorrowedAt(LocalDate.now().minusDays(1));
 
         when(repository.findById(1L))
                 .thenReturn(Optional.of(equipment));
@@ -78,6 +82,9 @@ class EquipmentServiceTest {
         LocalDateTime after = LocalDateTime.now();
 
         assertTrue(result.isAvailable());
+        assertNull(result.getBorrowerFirstName());
+        assertNull(result.getBorrowerLastName());
+        assertNull(result.getBorrowedAt());
         assertNotNull(result.getLastReturnedAt());
         assertFalse(result.getLastReturnedAt().isBefore(ChronoLocalDate.from(before)));
         assertFalse(result.getLastReturnedAt().isAfter(ChronoLocalDate.from(after)));
